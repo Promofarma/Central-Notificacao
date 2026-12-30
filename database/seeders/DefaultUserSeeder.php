@@ -36,6 +36,6 @@ class DefaultUserSeeder extends Seeder
             ]);
         }
 
-        $user = User::first()->assignRole('admin');
+        $user = User::first()->assignRole('Admin');
     }
 }
