@@ -1,4 +1,6 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Livewire\Ui\Drawer;
 
@@ -36,7 +38,11 @@ abstract class DrawerForm extends Drawer implements HasForms, HasModelContract
         parent::open();
 
         if ($id) {
-            $this->record = $this->getModel()->query()->findOrFail($id);
+            $record = $this->getModel()->query()->findOrFail($id);
+
+            $this->authorize('update', $record);
+
+            $this->record = $record;
         }
 
         $this->form->fill(
@@ -57,14 +63,25 @@ abstract class DrawerForm extends Drawer implements HasForms, HasModelContract
 
     final public function handleOnSubmit(): void
     {
+        try {
+            // Antes de getState(), que já grava os relacionamentos do formulário.
+            $this->authorize($this->getResolvedOperationName());
+
+            if ($this->record !== null) {
+                $this->authorize('update', $this->record);
+            }
+        } catch (AuthorizationException $exception) {
+            Toast::exception($exception)->now();
+
+            return;
+        }
+
         $data = $this->form->getState();
 
         DB::beginTransaction();
 
         try {
-            $this->authorize($this->getResolvedOperationName());
-
-            if ($this->record === null){
+            if ($this->record === null) {
                 $this->record = $this->getModel()->create($data);
 
                 $this->close();
@@ -76,13 +93,13 @@ abstract class DrawerForm extends Drawer implements HasForms, HasModelContract
                 $this->form->fill($this->record->toArray());
             }
 
-            $this->dispatch($this->getLowerSingularModelName() . '-'. match($this->getOperation()) {
+            $this->dispatch($this->getLowerSingularModelName().'-'.match ($this->getOperation()) {
                 'create' => 'created',
                 'edit' => 'updated',
             });
 
             DB::commit();
-        } catch (QueryException | AuthorizationException $exception) {
+        } catch (QueryException $exception) {
             DB::rollBack();
 
             Toast::exception($exception)->now();
@@ -98,6 +115,6 @@ abstract class DrawerForm extends Drawer implements HasForms, HasModelContract
     {
         $operation = $this->getOperation();
 
-        return ($operation === 'edit' ? 'update' : $operation) . ' ' . $this->getLowerSingularModelName();
+        return ($operation === 'edit' ? 'update' : $operation).' '.$this->getLowerSingularModelName();
     }
 }

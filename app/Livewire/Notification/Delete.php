@@ -30,6 +30,11 @@ final class Delete extends Component
             $action->handle($this->notification);
 
             $this->dispatch('notification-deleted');
+
+            Toast::success(
+                title: 'Opa!',
+                body: 'Notificação removida com sucesso!'
+            )->now();
         } catch (QueryException $exception) {
             Toast::exception($exception)->now();
         } catch (AuthorizationException) {
@@ -38,11 +43,6 @@ final class Delete extends Component
                 body: 'Você não tem permissão para executar essa ação!'
             )->now();
         }
-
-        Toast::success(
-            title: 'Opa!',
-            body: 'Notificação removida com sucesso!'
-        )->now();
     }
 
     public function render(): Factory|View
