@@ -14,8 +14,6 @@ RUN if [ "$APP_UID" != 1000 ] || [ "$APP_GID" != 1000 ]; then \
     && sed -i "s/^developer:x:1000:/developer:x:${APP_GID}:/" /etc/group \
     && find / -xdev \( -user 1000 -o -group 1000 \) -exec chown -h developer:developer {} + ; \
     fi
-# Usado pelo MySQL de desenvolvimento; não vem na imagem base.
-RUN apk add --no-cache php84-pdo_mysql
 # Anexos de até 25 MB; post_max_size tem folga para o restante da requisição.
 RUN printf 'upload_max_filesize=25M\npost_max_size=30M\n' > /etc/php84/conf.d/95-upload.ini
 USER developer
