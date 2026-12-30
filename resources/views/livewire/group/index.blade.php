@@ -4,7 +4,7 @@
 >
 
     <div @class([
-        'grid grid-cols-1 gap-4 md:grid-cols-3' => $this->userGroups->isNotEmpty(),
+        'grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3' => $this->userGroups->isNotEmpty(),
     ])>
         @forelse ($this->userGroups as $group)
             <x-group.item
@@ -12,7 +12,7 @@
                 wire:key="{{ $group->id }}"
             />
         @empty
-            <div class="col-span-1 md:col-span-1">
+            <div>
                 <x-ui.empty-state>
                     <x-slot:icon>
                         <x-heroicon-s-exclamation-triangle />
@@ -28,4 +28,8 @@
             </div>
         @endforelse
     </div>
+
+    @if ($this->userGroups->isNotEmpty())
+        <livewire:group.drawer.edit />
+    @endif
 </x-ui.page>

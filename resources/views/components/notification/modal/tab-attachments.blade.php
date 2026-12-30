@@ -2,10 +2,19 @@
     'attachments' => [],
 ])
 <div class="space-y-4">
-    @foreach ($attachments as $attachment)
+    @forelse ($attachments as $attachment)
         <x-notification.attachment.item
             direction="column"
             :attachment="$attachment"
         />
-    @endforeach
+    @empty
+        <x-ui.empty-state>
+            <x-slot:icon>
+                <x-heroicon-s-paper-clip />
+            </x-slot:icon>
+            <x-slot:title>
+                Nenhum anexo
+            </x-slot:title>
+        </x-ui.empty-state>
+    @endforelse
 </div>

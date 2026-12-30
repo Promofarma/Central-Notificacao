@@ -16,8 +16,6 @@
         }
     }"
     x-ref="modal"
-    aria-modal="true"
-    role="dialog"
 >
 
     <div
@@ -27,23 +25,33 @@
         <div
             class="fixed inset-0 z-40 bg-gray-950/50"
             x-show="isOpen"
-            x-transition.opacity.duration.300ms
+            x-transition:enter="transition-opacity ease-smooth-out duration-fast"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity ease-smooth-out duration-quick"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
             aria-hidden="true"
         ></div>
         <div class="fixed inset-0 z-40 overflow-y-auto">
             <div class="relative flex items-center justify-center min-h-full px-4">
                 <div
                     x-show="isShown"
+                    x-trap="isShown"
+                    role="dialog"
+                    x-id="['dialog-title']"
+                    x-bind:aria-labelledby="$id('dialog-title')"
+                    aria-modal="true"
                     @if ($closeByEscaping) x-on:keydown.escape.window="isOpen = false" @endif
                     @if ($closeByOutside) x-on:click.outside="isOpen = false" @endif
-                    x-transition:enter="duration-300 ease-out"
-                    x-transition:enter-start="scale-95 opacity-0"
+                    x-transition:enter="transition ease-smooth-out duration-fast"
+                    x-transition:enter-start="scale-[0.96] opacity-0 motion-reduce:scale-100"
                     x-transition:enter-end="scale-100 opacity-100"
-                    x-transition:leave="duration-300 ease-in"
+                    x-transition:leave="transition ease-smooth-out duration-quick"
                     x-transition:leave-start="scale-100 opacity-100"
-                    x-transition:leave-end="scale-95 opacity-0"
+                    x-transition:leave-end="scale-[0.96] opacity-0 motion-reduce:scale-100"
                     @class([
-                        'relative w-full flex flex-col bg-white shadow-sm cursor-default pointer-events-auto rounded-lg ring-1 shadow-lg ring-gray-300',
+                        'relative w-full flex flex-col bg-white cursor-default pointer-events-auto rounded-md ring-1 shadow-lg ring-gray-300',
                         'max-w-xs' => $maxWidth === 'xs',
                         'max-w-sm' => $maxWidth === 'sm',
                         'max-w-md' => $maxWidth === 'md',
@@ -55,7 +63,7 @@
                         'max-w-5xl' => $maxWidth === '5xl',
                         'max-w-6xl' => $maxWidth === '6xl',
                         'max-w-7xl' => $maxWidth === '7xl',
-                        'h-[calc(100vh-8rem)]' => $height === 'min',
+                        'h-[calc(100svh-2rem)] md:h-[calc(100svh-8rem)]' => $height === 'min',
                     ])
                 >
                     {{ $slot }}

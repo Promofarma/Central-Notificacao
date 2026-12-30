@@ -9,7 +9,7 @@
         'w-12 h-12' => $size === 'lg',
     ])->merge([
         'class' =>
-            'flex items-center justify-center text-xs font-medium text-primary-800 bg-primary-200 rounded-full select-none',
+            'flex items-center justify-center shrink-0 text-xs font-medium text-primary-800 bg-primary-200 rounded-full select-none',
     ]) !!}>
     {{ $initials ?? '' }}
 </span>

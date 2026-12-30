@@ -1,13 +1,16 @@
 @props([
     'target' => 'tab',
 ])
+{{-- O CSS do Livewire não oculta "delay.flex" antes do JS; daí o display inline. --}}
 <div
     {!! $attributes->merge([
         'class' =>
-            'absolute inset-0 z-50 flex-col items-center justify-center w-full h-full px-4 overflow-hidden text-center transition duration-150 pointer-events-auto gap-y-2 bg-gray-50/50 backdrop-blur',
+            'absolute inset-0 z-50 flex-col items-center justify-center px-4 overflow-hidden text-center gap-y-2 bg-gray-50/80',
     ]) !!}
-    wire:loading.flex
+    wire:loading.delay.flex
+    style="display: none"
     wire:target="{{ $target }}"
+    role="status"
 >
     <x-ui.spinner />
     <x-ui.text

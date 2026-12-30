@@ -3,7 +3,7 @@
 ])
 <div
     @class([
-        'relative inline-flex items-center ring-1 select-none text-sm font-bold shadow-sm shadow-slate-300/10 ring-slate-200 justify-center bg-white rounded-lg size-9',
+        'relative inline-flex items-center ring-1 select-none text-sm font-bold shadow-sm shadow-slate-300/10 ring-slate-200 justify-center bg-white rounded-md size-9',
         'opacity-50' => !$recipient->isRead(),
     ])
     {!! $recipient->isRead()
@@ -21,7 +21,7 @@
             <x-dynamic-component
                 component="icon"
                 :name="$recipient->isRead() ? 'heroicon-o-check' : 'heroicon-o-x-mark'"
-                class="stroke-current size-3"
+                class="stroke-current size-3 shrink-0"
             />
         </div>
     </span>

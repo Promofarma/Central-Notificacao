@@ -14,17 +14,18 @@
                 src="{{ asset('logo.webp') }}"
                 alt="Logo Promofarma"
                 class="object-contain w-full h-full max-w-8 max-h-8"
-                loading="lazy"
+                width="32"
+                height="32"
                 draggable="false"
             >
 
         </div>
-        <h1 class="hidden text-base font-semibold text-gray-900 md:block">
+        <span class="hidden text-base font-semibold text-gray-900 md:block">
             {{ config('app.name') }}
-        </h1>
+        </span>
     </div>
-    <div class="flex items-center gap-3">
-        <span class="text-sm font-medium text-gray-600">
+    <div class="flex items-center min-w-0 gap-3">
+        <span class="text-sm font-medium text-gray-600 truncate">
             Olá, <span class="font-semibold text-gray-900">{{ $user->name }}</span>
         </span>
         <x-ui.avatar

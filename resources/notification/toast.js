@@ -43,10 +43,13 @@ const createCloseButton = (toastItem) => {
 
             button.removeEventListener("click", handleClick);
 
-            toastItem.remove();
+            toastItem.classList.add("is-leaving");
+
+            // setTimeout em vez de transitionend: remove mesmo se o CSS não carregar.
+            setTimeout(() => toastItem.remove(), 250);
         } catch (err) {
             console.log(err);
-        } finally {
+
             button.disabled = false;
         }
     };
