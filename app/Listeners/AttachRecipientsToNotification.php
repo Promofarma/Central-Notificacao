@@ -11,7 +11,9 @@ use App\Helpers\NotificationRecipientCacheInvalidator;
 
 final class AttachRecipientsToNotification
 {
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     public function handle(NotificationReady $event): void
     {

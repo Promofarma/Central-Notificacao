@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Filters\Enums\FilterEvent;
 use App\Helpers\RecipientNotificationsCache;
+use App\Livewire\Recipient\Index;
 use App\Models\Category;
 use App\Models\Notification;
 use App\Models\NotificationRecipient;
@@ -13,6 +15,9 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class RecipientNotificationsCacheTest extends TestCase
@@ -97,13 +102,13 @@ class RecipientNotificationsCacheTest extends TestCase
         $this->assertSame('30/12/2026 às 10:00', $this->list()['data'][0]['readed_at']);
     }
 
-    public function test_viewed_status_is_updated_immediately(): void
+    public function test_viewed_status_is_updated_immediately_with_the_server_time(): void
     {
         $this->createNotification();
         $id = $this->list()['data'][0]['id'];
 
         $this->patchJson("/api/v1/notifications/notification-recipient/{$id}/mark-as-viewed", [
-            'viewed_at' => '2026-12-30 10:00:00',
+            'viewed_at' => '2026-12-30T13:00:00.000Z',
         ])->assertNoContent();
 
         $this->assertSame('30/12/2026 às 10:00', $this->list()['data'][0]['viewed_at']);
@@ -160,6 +165,53 @@ class RecipientNotificationsCacheTest extends TestCase
 
         $this->assertNull(Cache::tags(['recipient:1'])->get('inbox'));
         $this->assertSame('em cache', Cache::tags(['recipient:2'])->get('inbox'));
+    }
+
+    public function test_api_answers_from_the_database_when_the_cache_is_down(): void
+    {
+        $this->createNotification();
+        $id = $this->recipientRow()->id;
+
+        Exceptions::fake();
+        config(['cache.default' => 'redis', 'database.redis.cache.host' => '127.0.0.1', 'database.redis.cache.port' => 1]);
+
+        $this->assertSame(1, $this->list()['total']);
+        $this->patchJson("/api/v1/notifications/notification-recipient/{$id}/mark-as-viewed")->assertNoContent();
+
+        $this->assertNotNull($this->recipientRow()->viewed_at);
+        Exceptions::assertReportedCount(2);
+    }
+
+    public function test_scheduled_notification_appears_in_the_inbox_on_time_with_warm_cache(): void
+    {
+        $this->createNotification(['scheduled_date' => '2027-01-05']);
+
+        foreach (['2027-01-05 06:58:00' => 0, '2027-01-05 07:00:00' => 1] as $time => $total) {
+            $this->travelTo($time);
+
+            $this->assertCount($total, $this->inbox()->notificationRecipients, $time);
+        }
+    }
+
+    public function test_inbox_filter_does_not_affect_other_computers_of_the_recipient(): void
+    {
+        $this->createNotification();
+        $this->createNotification();
+        NotificationRecipient::query()->firstOrFail()->markAsRead();
+
+        $filtered = $this->inbox()->dispatch(FilterEvent::UPDATED, ['read_status', 'unread']);
+
+        $this->assertCount(1, $filtered->notificationRecipients);
+        $this->assertCount(2, $this->inbox()->notificationRecipients);
+
+        $filtered->dispatch(FilterEvent::RESETED);
+
+        $this->assertCount(2, $filtered->notificationRecipients);
+    }
+
+    private function inbox(): Testable
+    {
+        return Livewire::test(Index::class, ['recipient' => 1, 'category' => 1]);
     }
 
     /** @param  array<string, mixed>  $attributes */

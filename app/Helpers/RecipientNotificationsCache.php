@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Throwable;
 
 final class RecipientNotificationsCache
 {
@@ -22,18 +23,25 @@ final class RecipientNotificationsCache
      */
     public static function remember(int $recipientId, array $filters, Closure $callback): string
     {
-        // Lida antes da consulta: se houver invalidação no meio, o resultado antigo fica em uma chave que ninguém mais lê.
-        $version = Cache::get(self::versionKey($recipientId), 'initial');
+        try {
+            // Lida antes da consulta: se houver invalidação no meio, o resultado antigo fica em uma chave que ninguém mais lê.
+            $version = Cache::get(self::versionKey($recipientId), 'initial');
 
-        $key = implode(':', [
-            'recipient-notifications',
-            $recipientId,
-            $version,
-            $filters['type'] ?? 'all',
-            $filters['read_status'] ?? 'all',
-        ]);
+            $key = implode(':', [
+                'recipient-notifications',
+                $recipientId,
+                $version,
+                $filters['type'] ?? 'all',
+                $filters['read_status'] ?? 'all',
+            ]);
 
-        $cached = Cache::get($key);
+            $cached = Cache::get($key);
+        } catch (Throwable $exception) {
+            // Cache fora do ar: responde direto do banco.
+            report($exception);
+
+            return $callback();
+        }
 
         if ($cached !== null) {
             return $cached;
@@ -42,14 +50,14 @@ final class RecipientNotificationsCache
         $expiresAt = self::expiresAt($recipientId);
         $content = $callback();
 
-        Cache::put($key, $content, $expiresAt);
+        rescue(fn () => Cache::put($key, $content, $expiresAt));
 
         return $content;
     }
 
     public static function invalidate(int $recipientId): void
     {
-        Cache::forever(self::versionKey($recipientId), Str::random());
+        rescue(fn () => Cache::forever(self::versionKey($recipientId), Str::random()));
     }
 
     private static function versionKey(int $recipientId): string
@@ -58,7 +66,7 @@ final class RecipientNotificationsCache
     }
 
     /** Próximo instante em que uma notificação aparece ou expira para a loja, até o limite máximo. */
-    private static function expiresAt(int $recipientId): Carbon
+    public static function expiresAt(int $recipientId): Carbon
     {
         $now = now();
         $limit = $now->copy()->addMinutes(self::MAX_MINUTES);
