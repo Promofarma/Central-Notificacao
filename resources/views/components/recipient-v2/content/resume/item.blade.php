@@ -1,5 +1,5 @@
-<div class="flex p-4 bg-white rounded-lg shadow-sm gap-x-4 ring-1 ring-gray-950/5">
-    <div class="inline-flex flex-col items-center justify-center p-2 bg-gray-100 rounded-lg shrink-0">
+<div class="flex p-4 bg-white rounded-md shadow-sm gap-x-4 ring-1 ring-gray-950/5">
+    <div class="inline-flex flex-col items-center justify-center p-2 bg-gray-100 rounded-md shrink-0">
         <x-ui.text size="sm">1 dias</x-ui.text>
         <x-ui.text
             size="xs"

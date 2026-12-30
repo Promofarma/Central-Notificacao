@@ -1,5 +1,5 @@
-<main class="flex-1 overflow-y-auto">
-    <div class="sticky inset-0 top-0 bg-white">
+<main class="flex-1 min-w-0 overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-white">
         <header class="flex items-center justify-between px-4 border-b h-14 border-gray-950/10">
             <x-ui.button
                 :href="route('recipient', [
@@ -38,7 +38,7 @@
                 @endif
             </div>
         </header>
-        <div class="flex items-center justify-between p-4 border-b border-gray-950/10">
+        <div class="flex items-center justify-between gap-4 p-4 border-b border-gray-950/10">
             <x-ui.heading>
                 {{ $notification->title }}
             </x-ui.heading>
@@ -48,7 +48,6 @@
                     size="sm"
                     variant="subtle"
                     title="Enviada em {{ $notification->formatted_created_at }}"
-                    @mouseenter="on = true"
                 >
                     {{ $notification->created_at->diffForHumans() }}
                 </x-ui.text>
@@ -57,10 +56,7 @@
         </div>
     </div>
 
-    <div
-        x-data="{ expanded: true }"
-        class="p-4"
-    >
+    <div class="p-4">
         <div class="flex items-center mb-4 gap-x-4">
             <x-ui.avatar
                 size="sm"
@@ -79,21 +75,9 @@
             </div>
         </div>
 
-        <div
-            class="prose-sm prose prose-gray max-w-none"
-            x-bind:class="{ 'line-clamp-3': !expanded }"
-            x-cloak
-            x-ref="content"
-        >
+        <div class="prose-sm prose break-words prose-gray max-w-prose">
             {!! $notification->content !!}
         </div>
-
-        <button
-            class="inline-block text-sm font-medium text-gray-500 transition-colors duration-150 hover:text-primary-700"
-            x-on:click="expanded = ! expanded"
-            x-show="! expanded && {{ strlen($notification->getRawContent()) }} > 100"
-            x-cloak
-        >...mais</button>
 
         @if (filled($attachments = $notification->attachments))
             <div class="mt-4">

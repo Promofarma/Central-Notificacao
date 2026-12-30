@@ -5,7 +5,7 @@
     <div class="space-y-4">
         {{ $this->notifications->links() }}
         <div @class([
-            'grid grid-cols-1 gap-4 md:grid-cols-2' => $this->notifications->isNotEmpty(),
+            'grid grid-cols-1 gap-4 lg:grid-cols-2' => $this->notifications->isNotEmpty(),
         ])>
             @forelse ($this->notifications as $notification)
                 <x-notification.item
@@ -13,7 +13,7 @@
                     wire:key="{{ $notification->uuid }}"
                 />
             @empty
-                <div class="col-span-1 md:col-span-1">
+                <div>
                     <x-ui.empty-state>
                         <x-slot:icon>
                             <x-heroicon-s-exclamation-triangle />

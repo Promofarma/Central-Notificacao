@@ -1,8 +1,60 @@
+/* Métricas geradas a partir do Geist (capsize): a troca da fonte não move o layout. */
+@font-face {
+    font-family: "Geist Fallback";
+    src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+    ascent-override: 95.9379%;
+    descent-override: 28.1609%;
+    line-gap-override: 0%;
+    size-adjust: 104.7553%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 @tailwind variants;
 
-.fi-ta-ctn {
-    @apply rounded-lg;
+@layer base {
+    :root {
+        --radius: 0.375rem;
+    }
+
+    :where(a, button):focus-visible {
+        outline: 2px solid rgba(var(--primary-600), 1);
+        outline-offset: 2px;
+    }
+
+    /* Antes do JS do Trix o elemento é inline e ignora a altura mínima. */
+    trix-editor {
+        display: block;
+    }
+
+    /* Altura final do FilePond, que só monta depois do carregamento. */
+    .fi-fo-file-upload {
+        min-height: 4.75rem;
+    }
+}
+
+/* O Filament usa lg e xl; aqui segue o md do restante do app. */
+.fi-btn,
+.fi-icon-btn,
+.fi-input-wrp,
+.fi-fo-rich-editor,
+.fi-fo-date-time-picker-panel,
+.fi-dropdown-panel,
+.fi-fieldset,
+.fi-section,
+.fi-modal-window,
+.fi-pagination-items,
+.fi-ta-ctn,
+.filepond--root,
+.choices__list--dropdown,
+.choices__list[aria-expanded] {
+    @apply rounded-md;
+}
+
+/* No celular o aviso cobria os botões do cabeçalho, como "Voltar". */
+@media (max-width: 639px) {
+    .fi-no {
+        top: 4rem;
+    }
 }

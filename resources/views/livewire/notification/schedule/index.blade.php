@@ -11,10 +11,10 @@
                     {{ $result->display_scheduled_date }}
                 </x-ui.text>
                 <div class="flex-1">
-                    <div class="p-2 space-y-2 text-center bg-white rounded-lg shadow-sm ring-1 ring-gray-950/10">
+                    <div class="p-2 space-y-2 text-center bg-white rounded-md shadow-sm ring-1 ring-gray-950/10">
                         <span class="inline-flex items-center gap-1.5">
-                            <x-heroicon-m-bell-alert class="w-4 h-4 text-gray-500 shrink-0" />
-                            <x-ui.text size="sm">Daqui à {{ $result->deadline() }}
+                            <x-heroicon-m-bell-alert class="size-4 text-gray-500 shrink-0" />
+                            <x-ui.text size="sm">Daqui a {{ $result->deadline() }}
                                 {{ Str::plural('Dia', $result->deadline()) }}
                             </x-ui.text>
                         </span>

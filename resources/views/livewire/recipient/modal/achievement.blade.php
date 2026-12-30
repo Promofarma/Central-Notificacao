@@ -23,7 +23,10 @@
                 <img
                     src="{{ asset('badges/badge_archived_all.png') }}"
                     alt="Arquivou tudo!"
-                    class="object-contain w-32 h-32 transition-transform duration-75 rounded-full hover:scale-110"
+                    class="object-contain w-32 h-32 rounded-full"
+                    width="128"
+                    height="128"
+                    loading="lazy"
                 />
                 <span
                     class="absolute flex items-center justify-center w-8 h-8 text-sm text-white rounded-full backdrop-blur bottom-2 right-2 bg-black/50"
@@ -36,13 +39,19 @@
             <img
                 src="{{ asset('badges/badge_empty_inbox.png') }}"
                 alt="Caixa de Entrada limpa"
-                class="object-contain w-32 h-32 transition-transform duration-75 rounded-full hover:scale-110"
+                class="object-contain w-32 h-32 rounded-full"
+                    width="128"
+                    height="128"
+                    loading="lazy"
             />
 
             <img
                 src="{{ asset('badges/badge_fast_read.png') }}"
                 alt="Leu mensagem, super rápido"
-                class="object-contain w-32 h-32 transition-transform duration-75 rounded-full hover:scale-110"
+                class="object-contain w-32 h-32 rounded-full"
+                    width="128"
+                    height="128"
+                    loading="lazy"
             />
         </div>
     </div>

@@ -4,7 +4,7 @@
 ])
 
 @php
-    $tag = match ($level) {
+    $tag = match ((int) $level) {
         1 => 'h1',
         2 => 'h2',
         3 => 'h3',

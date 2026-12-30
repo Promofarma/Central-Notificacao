@@ -1,24 +1,9 @@
 <aside
-    class="flex flex-col w-full p-4 border-r border-gray-200 bg-gray-100/25 gap-y-8 grow max-w-16 sm:max-w-20 md:max-w-56 xl:max-w-64"
+    class="flex flex-col w-full p-4 border-r border-gray-200 bg-gray-100/25 gap-y-8 grow overflow-y-auto max-w-16 sm:max-w-20 md:max-w-56 xl:max-w-64"
 >
     <nav
         class="flex flex-col flex-1 gap-y-3"
-        x-data="{
-            currentUrl: '{{ url()->current() }}',
-            init() {
-                this.$nextTick(() => {
-                    const items = this.$el.querySelectorAll('a');
-                    Array.from(items).forEach(item => {
-                        const currentUrl = this.currentUrl;
-                        const resourceName = item.getAttribute('resource-name');
-        
-                        if (this.currentUrl.includes(resourceName)) {
-                            item.classList.add('bg-white', 'text-gray-950', 'shadow', 'shadow-gray-300/10', 'ring-1', 'ring-gray-950/10');
-                        }
-                    });
-                });
-            }
-        }"
+        aria-label="Menu principal"
     >
 
         <div class="text-center md:text-left md:px-3">
@@ -72,7 +57,7 @@
             <x-ui.sidebar.item
                 :href="route('team.index')"
                 resource="teams"
-                icon="heroicon-s-user-group"
+                icon="heroicon-s-briefcase"
             >
                 {{ __('Teams') }}
             </x-ui.sidebar.item>
@@ -113,7 +98,7 @@
         <x-ui.sidebar.item
             :href="route('logout')"
             resource="logout"
-            icon="heroicon-s-lock-closed"
+            icon="heroicon-s-arrow-right-start-on-rectangle"
         >
             {{ __('Exit') }}
         </x-ui.sidebar.item>

@@ -1,12 +1,12 @@
 <x-filament-notifications::notification
     :notification="$notification"
-    class="relative w-full max-w-sm p-4 overflow-hidden bg-white rounded-lg shadow-sm pointer-events-auto ring-1 shadow-black-900/5 ring-gray-200"
-    x-transition:enter="ease-out duration-300"
-    x-transition:enter-start="opacity-0 trangray-x-4"
-    x-transition:enter-end="opacity-100 trangray-x-0"
-    x-transition:leave="ease-in duration-200"
-    x-transition:leave-start="opacity-100 trangray-x-0"
-    x-transition:leave-end="opacity-0 trangray-x-4"
+    class="relative w-full max-w-sm p-4 overflow-hidden bg-white rounded-md shadow-sm pointer-events-auto ring-1 ring-gray-200"
+    x-transition:enter="transition ease-smooth-out duration-fast"
+    x-transition:enter-start="opacity-0 translate-x-4 motion-reduce:translate-x-0"
+    x-transition:enter-end="opacity-100 translate-x-0"
+    x-transition:leave="transition ease-smooth-out duration-quick"
+    x-transition:leave-start="opacity-100 translate-x-0"
+    x-transition:leave-end="opacity-0 translate-x-4 motion-reduce:translate-x-0"
 >
     <div @class(['flex gap-3', 'items-center' => blank($getBody())])>
         @if (filled($icon = $getIcon()))
@@ -14,21 +14,23 @@
                 <x-dynamic-component
                     name="icon"
                     :component="$icon"
-                    class="text-gray-600 size-5"
+                    class="text-gray-600 size-4 shrink-0"
                 />
             </div>
         @endif
-        <div class="flex-1 space-y-1">
-            <x-ui.heading>{{ $getTitle() }}</x-ui.heading>
-            <x-ui.text
-                size="xs"
-                variant="subtle"
-            >{{ $getBody() }}</x-ui.text>
+        <div class="flex-1 min-w-0 pr-6 space-y-1">
+            <x-ui.heading level="4">{{ $getTitle() }}</x-ui.heading>
+            @if (filled($getBody()))
+                <x-ui.text
+                    size="xs"
+                    variant="subtle"
+                >{{ $getBody() }}</x-ui.text>
+            @endif
         </div>
     </div>
     <button
         aria-label="Fechar notificação"
-        class="absolute inline-flex items-center justify-center p-1 text-sm text-gray-500 transition rounded-full hover:text-gray-900 hover:bg-gray-100 focus:outline-none right-2 top-2"
+        class="absolute inline-flex items-center justify-center p-1 text-sm text-gray-500 transition-colors duration-150 rounded-full hover:text-gray-900 hover:bg-gray-100 right-2 top-2"
         x-on:click="close"
     >
         <x-heroicon-s-x-mark class="size-4 shrink-0" />

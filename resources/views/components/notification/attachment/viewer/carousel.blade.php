@@ -30,29 +30,29 @@
     >
         <button
             type="button"
-            class="absolute z-20 flex items-center justify-center p-2 text-gray-600 transition -translate-y-1/2 rounded-full left-5 top-1/2 bg-gray-950/5 hover:bg-gray-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:outline-offset-0 dark:bg-surface-dark/40 dark:text-gray-600-dark dark:hover:bg-surface-dark/60 dark:focus-visible:outline-primary-dark"
+            class="absolute z-20 flex items-center justify-center p-2 text-gray-600 transition-colors duration-150 -translate-y-1/2 rounded-full left-5 top-1/2 bg-gray-950/5 hover:bg-gray-950/10"
             aria-label="Voltar para imagem anterior"
             x-on:click="previous()"
             x-show="slides.length > 1"
         >
-            <x-heroicon-s-chevron-left class="size-5 md:size-6 pr-0.5" />
+            <x-heroicon-s-chevron-left class="size-5 shrink-0" />
         </button>
 
         <button
             type="button"
-            class="absolute z-20 flex items-center justify-center p-2 text-gray-600 transition -translate-y-1/2 rounded-full right-5 top-1/2 bg-gray-950/5 hover:bg-gray-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:outline-offset-0 dark:bg-surface-dark/40 dark:text-gray-600-dark dark:hover:bg-surface-dark/60 dark:focus-visible:outline-primary-dark"
+            class="absolute z-20 flex items-center justify-center p-2 text-gray-600 transition-colors duration-150 -translate-y-1/2 rounded-full right-5 top-1/2 bg-gray-950/5 hover:bg-gray-950/10"
             aria-label="Ir para próxima imagem"
             x-on:click="next()"
             x-show="slides.length > 1"
         >
-            <x-heroicon-s-chevron-right class="size-5 md:size-6 pl-0.5" />
+            <x-heroicon-s-chevron-right class="size-5 shrink-0" />
         </button>
-        <div class="relative bg-white border border-gray-950/10 shadow-sm rounded-lg min-h-[50svh] w-full">
+        <div class="relative bg-white border border-gray-950/10 shadow-sm rounded-md min-h-[50svh] w-full">
             <template x-for="(slide, index) in slides">
                 <div
                     x-show="currentSlideIndex == index + 1"
                     class="absolute inset-0"
-                    x-transition.opacity.duration.1000ms
+                    x-transition.opacity.duration.250ms
                 >
                     <img
                         class="absolute inset-0 object-contain w-full h-full cursor-zoom-in"
@@ -64,19 +64,23 @@
             </template>
         </div>
         <div
-            class="absolute bottom-3 md:bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-4 md:gap-3 bg-gray-950/10 rounded-lg px-1.5 py-1 md:px-2"
+            class="absolute bottom-3 md:bottom-5 left-1/2 z-20 flex -translate-x-1/2 bg-white/80 ring-1 ring-gray-950/10 rounded-md px-1"
             role="group"
-            aria-label="images"
+            aria-label="Imagens"
         >
             <template x-for="(slide, index) in slides">
                 <button
-                    class="transition bg-gray-100 rounded-full size-2"
+                    type="button"
+                    class="flex items-center justify-center size-6"
                     x-on:click="currentSlideIndex = index + 1"
-                    x-bind:class="[currentSlideIndex === index + 1 ? 'bg-primary-600' :
-                        'bg-gray-100'
-                    ]"
-                    x-bind:aria-label="'slide ' + (index + 1)"
-                ></button>
+                    x-bind:aria-label="'Imagem ' + (index + 1)"
+                    x-bind:aria-current="currentSlideIndex === index + 1"
+                >
+                    <span
+                        class="transition-colors rounded-full duration-150 size-2"
+                        x-bind:class="currentSlideIndex === index + 1 ? 'bg-primary-600' : 'bg-gray-400'"
+                    ></span>
+                </button>
             </template>
         </div>
         <x-notification.attachment.image-preview with-controls />

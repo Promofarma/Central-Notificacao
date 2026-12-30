@@ -74,28 +74,27 @@ final class Button extends Component
 
         $tag = $this->getTag();
 
-        if (!array_key_exists($tag, $attributes)) {
-            throw new \InvalidArgumentException('Invalid tag: ' . $tag);
+        if (! array_key_exists($tag, $attributes)) {
+            throw new \InvalidArgumentException('Invalid tag: '.$tag);
         }
 
         return array_filter([
             ...$this->getDefaultAttributes(),
             ...$attributes[$tag],
-            ...$this->alpineExtraAttributes
+            ...$this->alpineExtraAttributes,
         ]);
     }
 
     public function getIcon(): string
     {
-        return $this->getIconPackageName() . '-' . $this->icon;
+        return $this->getIconPackageName().'-'.$this->icon;
     }
 
     public function getIconSize(): string
     {
         return match ($this->size) {
-            'sm' => 'w-4 h-4',
-            'lg' => 'w-6 h-6',
-            default => 'w-5 h-5',
+            'lg' => 'size-5',
+            default => 'size-4',
         };
     }
 
