@@ -7,6 +7,7 @@ namespace App\Livewire\Recipient;
 use App\Filters\Concerns\InteractsWithFilterData;
 use App\Filters\NotificationRecipientFilter;
 use App\Helpers\InteractsWithCacheTags;
+use App\Helpers\RecipientNotificationsCache;
 use App\Livewire\Component\Pages\BasePage;
 use App\Models\Category;
 use App\Models\NotificationRecipient;
@@ -70,7 +71,13 @@ final class Index extends BasePage
     #[Computed]
     public function notificationRecipients(): Collection
     {
-        return $this->getCacheTags()->remember($this->getCacheKey(), now()->addMinutes(5), function (): Collection {
+        $expiresAt = null;
+
+        return $this->getCacheTags()->remember($this->getCacheKey(), function () use (&$expiresAt) {
+            return $expiresAt;
+        }, function () use (&$expiresAt): Collection {
+            $expiresAt = RecipientNotificationsCache::expiresAt($this->recipient);
+
             $query = NotificationRecipient::query()
                 ->select([
                     'id',
@@ -128,16 +135,10 @@ final class Index extends BasePage
         $this->invalidateCache();
     }
 
-    public function afterFilterDataUpdated(): void
-    {
-        $this->invalidateCache();
-    }
-
     protected function getTags(): array
     {
         return [
             'recipient:' . $this->recipient,
-            'inbox',
         ];
     }
 
@@ -153,11 +154,11 @@ final class Index extends BasePage
     private function getCacheKey(): string
     {
         return sprintf(
-            'notification-recipients:%s:%s:%s',
+            'notification-recipients:%s:%s:%s:%s',
             $this->recipient,
             $this->tab,
             $this->category ?? 'none',
-            // md5(json_encode($this->getFilterData()))
+            md5(json_encode($this->getFilterData())),
         );
     }
 }

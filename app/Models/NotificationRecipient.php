@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Filters\Concerns\HasFiltered;
+use App\Observers\NotificationRecipientObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[ObservedBy(NotificationRecipientObserver::class)]
 final class NotificationRecipient extends Model
 {
     use HasFiltered;

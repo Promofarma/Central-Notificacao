@@ -21,11 +21,17 @@ final class NotificationObserver
 
     public function updated(Notification $notification): void
     {
-        NotificationRecipientCacheInvalidator::invalidate($notification);
+        NotificationRecipientCacheInvalidator::invalidate($notification->recipients()->pluck('recipient_id'));
     }
 
+    /** Guarda os destinatários em memória: a exclusão em cascata os apaga antes do evento "deleted". */
     public function deleting(Notification $notification): void
     {
-        NotificationRecipientCacheInvalidator::invalidate($notification);
+        $notification->load('recipients');
+    }
+
+    public function deleted(Notification $notification): void
+    {
+        NotificationRecipientCacheInvalidator::invalidate($notification->recipients->pluck('recipient_id'));
     }
 }

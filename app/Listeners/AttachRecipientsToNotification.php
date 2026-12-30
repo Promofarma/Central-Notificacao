@@ -7,7 +7,7 @@ namespace App\Listeners;
 use App\Actions\BindNotificationRecipients;
 use App\Events\NotificationReady;
 use App\Factories\RecipientResolverFactory;
-use Illuminate\Support\Facades\Cache;
+use App\Helpers\NotificationRecipientCacheInvalidator;
 
 final class AttachRecipientsToNotification
 {
@@ -29,13 +29,6 @@ final class AttachRecipientsToNotification
             recipientIds: $recipientIds,
         );
 
-        $this->cleanCache($recipientIds);
-    }
-
-    private function cleanCache(array $recipientIds): void
-    {
-        foreach ($recipientIds as $recipientId) {
-            Cache::tags(['inbox', 'recipient:'.$recipientId])->flush();
-        }
+        NotificationRecipientCacheInvalidator::invalidate($recipientIds);
     }
 }
