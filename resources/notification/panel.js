@@ -1,4 +1,5 @@
 import { baseUrl } from "../js/utils/baseUrl";
+import { escapeHtml } from "./utils/escapeHtml";
 
 const notificationListItem = ({
     uuid,
@@ -17,9 +18,9 @@ const notificationListItem = ({
 
     listItem.innerHTML = `
         <header class="notification-item-header">
-            <h3 class="title">${title}</h3>
+            <h3 class="title">${escapeHtml(title)}</h3>
             <span class="subtitle">
-                Enviada por: ${created_by} -
+                Enviada por: ${escapeHtml(created_by)} -
                 ${readed_at ? "Lida" : "Não lida"}
             </span>
         </header>
@@ -72,19 +73,8 @@ const updateNotificationPanelBody = (notificationList) => {
     notificationPanelBody.appendChild(container);
 };
 
-export const initPanel = async ({ body, notifications }) => {
-    const storeId = body.storeId;
+export const initPanel = ({ notifications }) => {
+    updateUnviewedNotificationCount(notifications);
 
-    if (!storeId) {
-        console.log(
-            "O atributo [data-store] não está definido no elemento body"
-        );
-        return;
-    }
-
-    const { data } = await notifications(storeId);
-
-    updateUnviewedNotificationCount(data);
-
-    updateNotificationPanelBody(data);
+    updateNotificationPanelBody(notifications);
 };

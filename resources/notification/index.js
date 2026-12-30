@@ -4,12 +4,22 @@ import { fetchNotificationByRecipientId } from "./utils/fetchNotificationByRecip
 import { initToast } from "./toast";
 import { initPanel } from "./panel";
 
-initPanel({
-    body: body,
-    notifications: fetchNotificationByRecipientId,
-});
+const init = async () => {
+    if (!body.storeId) {
+        console.log(
+            "O atributo [data-store] não está definido no elemento body"
+        );
+        return;
+    }
 
-initToast({
-    body: body,
-    notifications: fetchNotificationByRecipientId,
-});
+    const { data } = await fetchNotificationByRecipientId(body.storeId);
+
+    // Falha na API: mantém o painel como está.
+    if (!data) return;
+
+    initPanel({ notifications: data });
+
+    initToast({ body, notifications: data });
+};
+
+init();

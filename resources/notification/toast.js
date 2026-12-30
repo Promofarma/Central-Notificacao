@@ -1,4 +1,5 @@
 import { baseUrl } from "../js/utils/baseUrl.js";
+import { escapeHtml } from "./utils/escapeHtml.js";
 import { markAsViewed } from "./utils/markAsViewed.js";
 
 const createContainer = (tagName, ...classNames) => {
@@ -78,9 +79,9 @@ const createToastItem = ({
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
                     <path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd" />
                 </svg>
-                <h3>${title}</h3>
+                <h3>${escapeHtml(title)}</h3>
             </div>
-            <p>Enviado por <strong>${created_by}</strong> em ${created_at}</p>
+            <p>Enviado por <strong>${escapeHtml(created_by)}</strong> em ${created_at}</p>
         </header>
         <footer>
             <a href="${baseUrl}/recipient/${recipient_id}?category=${category_id}&notification=${uuid}" target="_blank" rel="noopener noreferrer" class="toast-action-button">
@@ -102,21 +103,10 @@ const createToastFragment = (items) => {
     return fragment;
 };
 
-export const initToast = async ({ body, notifications }) => {
-    const storeId = body.storeId;
-
-    if (!storeId) {
-        console.log(
-            "O atributo [data-store] não está definido no elemento body"
-        );
-        return;
-    }
-
-    const { data } = await notifications(storeId, {
-        params: {
-            read_status: "unread",
-        },
-    });
+export const initToast = ({ body, notifications }) => {
+    const unreadNotifications = notifications.filter(
+        ({ readed_at }) => !readed_at
+    );
 
     const toastContainer = createContainer("div", "toast-container");
 
@@ -124,7 +114,7 @@ export const initToast = async ({ body, notifications }) => {
 
     toastContainer.appendChild(toastList);
 
-    toastList.append(createToastFragment(data.slice(0, 3)));
+    toastList.append(createToastFragment(unreadNotifications.slice(0, 3)));
 
     body.el.appendChild(toastContainer);
 };

@@ -18,7 +18,7 @@ final class MarkNotificationAsViewedController extends Controller
         $validated = $request->validated();
 
         try {
-            NotificationRecipient::where('id', $id)->update($validated);
+            NotificationRecipient::query()->find($id)?->update($validated);
 
             return response()->json([], Response::HTTP_NO_CONTENT);
         } catch (QueryException) {

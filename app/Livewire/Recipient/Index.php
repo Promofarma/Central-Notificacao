@@ -59,10 +59,9 @@ final class Index extends BasePage
                 'name',
             ])
             ->withCount([
-                'notifications' =>
-                    fn($query) => $query->whereHas('recipients', fn($query): Builder => $this->applyFilters($query)),
+                'notifications' => fn ($query) => $query->whereHas('recipients', fn ($query): Builder => $this->applyFilters($query)),
             ])
-            ->whereHas('notifications.recipients', fn($query): Builder => $this->applyFilters($query))
+            ->whereHas('notifications.recipients', fn ($query): Builder => $this->applyFilters($query))
             ->orderBy('name')
             ->get();
     }
@@ -82,7 +81,7 @@ final class Index extends BasePage
                     'created_at',
                 ])
                 ->with([
-                    'notification' => fn($query) => $query
+                    'notification' => fn ($query) => $query
                         ->select([
                             'uuid',
                             'title',
@@ -136,8 +135,7 @@ final class Index extends BasePage
     protected function getTags(): array
     {
         return [
-            'recipient:' . $this->recipient,
-            'inbox',
+            'recipient:'.$this->recipient,
         ];
     }
 

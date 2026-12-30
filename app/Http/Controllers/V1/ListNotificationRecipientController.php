@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\V1;
 
 use App\Filters\NotificationRecipientFilter;
+use App\Helpers\RecipientNotificationsCache;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\NotificationRecipientRequest;
 use App\Http\Resources\NotificationRecipientResource;
@@ -20,6 +21,14 @@ final class ListNotificationRecipientController extends Controller
 
         $validated['recipient_id'] = $id;
 
+        return JsonResponse::fromJsonString(
+            RecipientNotificationsCache::remember($id, $validated, fn (): string => $this->fetch($validated)->getContent()),
+        );
+    }
+
+    /** @param  array<string, mixed>  $filters */
+    private function fetch(array $filters): JsonResponse
+    {
         $recipients = NotificationRecipient::query()
             ->select([
                 'id',
@@ -45,7 +54,7 @@ final class ListNotificationRecipientController extends Controller
                     ->with('user:id,name'),
             ])
             ->limit(30)
-            ->filter(new NotificationRecipientFilter($validated))
+            ->filter(new NotificationRecipientFilter($filters))
             ->orderBy('created_at', 'desc')
             ->get();
 
