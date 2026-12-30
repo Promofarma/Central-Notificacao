@@ -20,7 +20,7 @@
         ])>
             <x-dynamic-component
                 component="icon"
-                :name="$recipient->isRead() ? 'lucide-check' : 'lucide-x'"
+                :name="$recipient->isRead() ? 'heroicon-o-check' : 'heroicon-o-x-mark'"
                 class="stroke-current size-3"
             />
         </div>

@@ -15,9 +15,9 @@
                     <div
                         class="inline-flex items-center justify-center rounded-full size-10 {{ $hasUnread ? 'bg-red-100' : 'bg-green-100' }}">
                         @if ($hasUnread)
-                            <x-lucide-circle-alert class="size-5 stroke-red-600" />
+                            <x-heroicon-o-exclamation-circle class="size-5 stroke-red-600" />
                         @else
-                            <x-lucide-check class="size-5 stroke-green-600" />
+                            <x-heroicon-o-check class="size-5 stroke-green-600" />
                         @endif
                     </div>
                     <div class="flex-1 space-y-1 text-start">
