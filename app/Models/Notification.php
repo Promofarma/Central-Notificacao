@@ -76,7 +76,10 @@ final class Notification extends Model
                 ->whereNotNull('scheduled_date')
                 ->whereDate('scheduled_date', '<=', $now->toDateString())
                 ->where(function (Builder $query) use ($now): void {
-                    $query->whereNull('scheduled_time')->orWhereTime('scheduled_time', '<=', $now->toTimeString());
+                    $query
+                        ->whereDate('scheduled_date', '<', $now->toDateString())
+                        ->orWhereNull('scheduled_time')
+                        ->orWhereTime('scheduled_time', '<=', $now->toTimeString());
                 });
         })->orWhere(function (Builder $query) use ($now): void {
             $query->whereNull('scheduled_date')->whereDate('created_at', '<=', $now->toDateString());

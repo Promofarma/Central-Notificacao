@@ -70,7 +70,7 @@ final class Index extends BasePage
     #[Computed]
     public function notificationRecipients(): Collection
     {
-        return $this->getCacheTags()->remember($this->getCacheKey(), now()->addMinutes(30), function (): Collection {
+        return $this->getCacheTags()->remember($this->getCacheKey(), now()->addMinutes(5), function (): Collection {
             $query = NotificationRecipient::query()
                 ->select([
                     'id',

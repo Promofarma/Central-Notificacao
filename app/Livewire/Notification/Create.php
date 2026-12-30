@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire\Notification;
 
 use App\DTO\NotificationDTO;
-use App\Enums\NotificationType;
 use App\Events\NotificationReady;
 use App\Livewire\Component\Pages\BaseCreatePage;
 use App\Models\Notification;
@@ -33,8 +32,6 @@ final class Create extends BaseCreatePage
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['expires_at'] = NotificationType::from($data['type'])->isBanner() ? now()->addDay()->endOfDay() : null;
-
         $this->configureRecurrentNotificationSchedule($data);
 
         return NotificationDTO::fromArray($data)->toArray();
