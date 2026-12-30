@@ -68,7 +68,7 @@ final class NotificationFormSchema implements FormSchemaContract
             Components\FileUpload::make('attachments')
                 ->label('Anexos')
                 ->multiple()
-                ->maxSize(10240) // 10MB
+                ->maxSize(25600) // 25MB; ver também config/livewire.php, .docker/Dockerfile e .docker/nginx/default.conf
                 ->maxFiles(5)
                 ->previewable(false)
                 ->directory('notification-attachments')
