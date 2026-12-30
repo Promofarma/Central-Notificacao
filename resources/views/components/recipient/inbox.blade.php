@@ -146,7 +146,7 @@
         <div class="flex items-center justify-center flex-1 p-3">
             <x-ui.empty-state>
                 <x-slot:icon>
-                    <x-lucide-x />
+                    <x-heroicon-o-x-mark />
                 </x-slot:icon>
                 <x-slot:title>
                     Nenhuma notificação encontrada
