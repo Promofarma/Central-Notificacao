@@ -2,10 +2,7 @@
     <div class="sticky top-0 z-10 bg-white">
         <header class="flex items-center justify-between px-4 border-b h-14 border-gray-950/10">
             <x-ui.button
-                :href="route('recipient', [
-                    'recipient' => $recipient->recipient_id,
-                    'category' => $notification->category_id,
-                ])"
+                x-on:click="$wire.$parent.set('notification', null)"
                 text="Voltar"
                 icon="arrow-left"
                 color="gray"

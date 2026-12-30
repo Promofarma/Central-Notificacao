@@ -14,6 +14,7 @@
         <x-ui.heading
             level="2"
             size="lg"
+            x-bind:id="$id('dialog-title')"
         >{{ $title }}</x-ui.heading>
     </div>
     <button

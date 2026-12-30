@@ -39,6 +39,8 @@
                     x-show="isShown"
                     x-trap="isShown"
                     role="dialog"
+                    x-id="['dialog-title']"
+                    x-bind:aria-labelledby="$id('dialog-title')"
                     aria-modal="true"
                     @if ($closeByEscaping) x-on:keydown.escape.window="isOpen = false" @endif
                     @if ($closeByOutside) x-on:click.outside="isOpen = false" @endif

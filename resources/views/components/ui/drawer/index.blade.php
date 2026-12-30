@@ -37,6 +37,8 @@
                     x-transition:leave-end="translate-x-full motion-reduce:translate-x-0 motion-reduce:opacity-0"
                     class="w-screen max-w-md pointer-events-auto"
                     role="dialog"
+                    x-id="['dialog-title']"
+                    x-bind:aria-labelledby="$id('dialog-title')"
                     aria-modal="true"
                 >
                     <div class="flex flex-col h-full gap-4 bg-white rounded-md shadow-sm ring-1 ring-gray-950/10">

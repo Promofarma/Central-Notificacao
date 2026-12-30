@@ -6,6 +6,7 @@
                     <x-ui.heading
                         size="lg"
                         level="3"
+                        x-bind:id="$id('dialog-title')"
                         class="truncate"
                         title="{{ $notification->title }}"
                     >{{ $notification->title }}</x-ui.heading>

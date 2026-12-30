@@ -4,7 +4,7 @@
         aria-hidden="true"
     ></div>
 
-    <header class="flex items-center justify-between gap-4 px-6 py-4">
+    <header class="px-6 py-4">
         <div class="flex items-center min-w-0 gap-2">
             <span class="flex items-center justify-center rounded-md size-8 shrink-0 bg-primary-600">
                 <img
@@ -18,9 +18,6 @@
             </span>
             <span class="text-sm font-semibold truncate">{{ config('app.name') }}</span>
         </div>
-        <p class="text-xs text-right text-gray-500 shrink-0">
-            Problemas para entrar? <span class="font-medium text-gray-950">Fale com a TI</span>
-        </p>
     </header>
 
     <div class="flex items-center justify-center flex-1 px-4 py-8">

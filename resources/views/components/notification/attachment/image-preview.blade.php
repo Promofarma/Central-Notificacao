@@ -47,7 +47,7 @@
             width="600"
             height="600"
             @click="imagePath = null"
-            @keydown.escape.window="imagePath = null"
+            @keydown.escape.window.capture="if (imagePath) { imagePath = null; $event.stopImmediatePropagation() }"
         />
 
         <div class="absolute bottom-2 px-3 py-2 flex items-center gap-x-1.5 rounded-full whitespace-nowrap bg-black/60">

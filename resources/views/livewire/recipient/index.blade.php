@@ -1,9 +1,13 @@
+@php
+    $hasNotification = Str::isUuid($notification);
+@endphp
+
 <div class="relative flex h-svh">
     {{-- Abaixo de lg cabe um painel por vez: categorias, lista ou a notificação aberta. --}}
     <aside @class([
         'w-full border-r divide-x divide-gray-950/10 border-gray-950/10 lg:shrink-0 lg:w-[36rem] xl:w-[42rem]',
-        'flex' => blank($notification),
-        'hidden lg:flex' => filled($notification),
+        'flex' => !$hasNotification,
+        'hidden lg:flex' => $hasNotification,
     ])>
         <x-recipient-v2.mini-sidebar
             :recipient="$recipient"
@@ -27,10 +31,10 @@
 
     <div @class([
         'relative flex-1 min-w-0',
-        'flex' => filled($notification),
-        'hidden lg:flex' => blank($notification),
+        'flex' => $hasNotification,
+        'hidden lg:flex' => !$hasNotification,
     ])>
-        @if (filled($notification) && Str::isUuid($notification))
+        @if ($hasNotification)
             <livewire:recipient.show
                 :id="$recipient"
                 :uuid="$notification"
@@ -53,11 +57,9 @@
         @endif
 
         <x-recipient-v2.tab.loading-overlay target="notification">
-            Abrindo notificação, por favor, aguarde...
+            Carregando, por favor, aguarde...
         </x-recipient-v2.tab.loading-overlay>
     </div>
-
-    <livewire:recipient.modal.achievement />
 
     <livewire:recipient.drawer.filter />
 </div>

@@ -51,10 +51,5 @@
                 </div>
             </button>
         @endforeach
-
-        <input
-            type="hidden"
-            :value="state"
-        />
     </div>
 </x-dynamic-component>
