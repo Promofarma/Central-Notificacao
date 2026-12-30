@@ -1,92 +1,64 @@
-# Usando a imagem base do Alpine
-FROM alpine:3.20
+# syntax=docker/dockerfile:1
 
-# Definindo os parâmetros de usuário e UID
-ARG USER=vinicius
-ARG UID=1000
+ARG BASE_IMAGE=ghcr.io/promofarma-web/php84-mssql
+ARG BASE_TAG=2.2.0
 
-# Instalação de dependências essenciais
-RUN apk update && apk add --no-cache \
-    curl \
-    zip \
-    unzip \
-    sqlite \
-    nodejs \
-    npm \
-    supervisor \
-    php83 \
-    php83-dev \
-    php83-fpm \
-    php83-curl \
-    php83-mbstring \
-    php83-bcmath \
-    php83-openssl \
-    php83-pdo \
-    php83-pdo_sqlite \
-    php83-pdo_mysql \
-    php83-tokenizer \
-    php83-fileinfo \
-    php83-zip \
-    php83-intl \
-    php83-xml \
-    php83-ctype \
-    php83-openssl \
-    php83-phar \
-    php83-pcntl \
-    php83-session \
-    php83-dom \
-    php83-xmlreader \
-    php83-xmlwriter \
-    php83-pear \
-    gnupg \
-    unixodbc-dev \
-    autoconf \
-    make \
-    g++ \
-    ca-certificates \
-    && rm -rf /var/cache/apk/* /tmp/* /usr/share/man /usr/share/doc
+# Ambiente de desenvolvimento: código entra via volume (ver compose.override.yaml).
+FROM ${BASE_IMAGE}:${BASE_TAG}-dev AS dev
+# Alinha o UID/GID do usuário developer (1000 na imagem base) com o dono dos arquivos no host.
+ARG APP_UID=1000
+ARG APP_GID=1000
+USER root
+RUN if [ "$APP_UID" != 1000 ] || [ "$APP_GID" != 1000 ]; then \
+    sed -i "s/^developer:x:1000:1000:/developer:x:${APP_UID}:${APP_GID}:/" /etc/passwd \
+    && sed -i "s/^developer:x:1000:/developer:x:${APP_GID}:/" /etc/group \
+    && find / -xdev \( -user 1000 -o -group 1000 \) -exec chown -h developer:developer {} + ; \
+    fi
+# Usado pelo MySQL de desenvolvimento; não vem na imagem base.
+RUN apk add --no-cache php84-pdo_mysql
+# Anexos de até 25 MB; post_max_size tem folga para o restante da requisição.
+RUN printf 'upload_max_filesize=25M\npost_max_size=30M\n' > /etc/php84/conf.d/95-upload.ini
+USER developer
 
-# Instalação do Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --no-interaction
+# Dependências PHP de produção.
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts
 
-# Instalação do extensão do SQL Server (PDO)
-RUN cd /tmp && \
-    curl -O https://download.microsoft.com/download/e/4/e/e4e67866-dffd-428c-aac7-8d28ddafb39b/msodbcsql17_17.10.6.1-1_amd64.apk && \
-    curl -O https://download.microsoft.com/download/e/4/e/e4e67866-dffd-428c-aac7-8d28ddafb39b/mssql-tools_17.10.1.1-1_amd64.apk && \
-    curl -O https://download.microsoft.com/download/e/4/e/e4e67866-dffd-428c-aac7-8d28ddafb39b/msodbcsql17_17.10.6.1-1_amd64.sig && \
-    curl -O https://download.microsoft.com/download/e/4/e/e4e67866-dffd-428c-aac7-8d28ddafb39b/mssql-tools_17.10.1.1-1_amd64.sig && \
-    curl https://packages.microsoft.com/keys/microsoft.asc | gpg --import - && \
-    gpg --verify msodbcsql17_17.10.6.1-1_amd64.sig msodbcsql17_17.10.6.1-1_amd64.apk && \
-    gpg --verify mssql-tools_17.10.1.1-1_amd64.sig mssql-tools_17.10.1.1-1_amd64.apk && \
-    apk add --allow-untrusted msodbcsql17_17.10.6.1-1_amd64.apk && \
-    apk add --allow-untrusted mssql-tools_17.10.1.1-1_amd64.apk && \
-    pecl install sqlsrv pdo_sqlsrv && \
-    echo extension=pdo_sqlsrv.so >> $(php --ini | grep "Scan for additional .ini files" | sed -e "s|.*:\s*||")/10_pdo_sqlsrv.ini && \
-    echo extension=sqlsrv.so >> $(php --ini | grep "Scan for additional .ini files" | sed -e "s|.*:\s*||")/20_sqlsrv.ini && \
-    rm -rf /var/cache/apk/* /tmp/* /usr/share/man /usr/share/doc
+# Assets front-end. O tailwind.config.js usa o preset do Filament em vendor/.
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+COPY --from=vendor /app/vendor ./vendor
+# O Vite grava a URL da API no JavaScript durante o build.
+ARG VITE_API_URL
+RUN npm run build
 
-# Criação do usuário e diretórios necessários
-RUN addgroup -g ${UID} -S ${UID} \
-    && adduser -u ${UID} -S ${USER} -G ${UID} \
-    && mkdir -p /var/log/ /var/run/ /var/www/ \
-    && chown -R ${USER}:www-data /var/log/ \
-    && chown -R ${USER}:www-data /var/run/ \
-    && chown -R ${USER}:www-data /var/www/ \
-    && chmod -R 775 /var/log/ /var/run/ /var/www/
+# Imagem PHP-FPM de produção: código imutável dentro da imagem.
+FROM ${BASE_IMAGE}:${BASE_TAG} AS prod
+# Mesmo remapeamento do estágio dev; precisa vir antes dos COPY --chown.
+ARG APP_UID=1000
+ARG APP_GID=1000
+USER root
+RUN if [ "$APP_UID" != 1000 ] || [ "$APP_GID" != 1000 ]; then \
+    sed -i "s/^developer:x:1000:1000:/developer:x:${APP_UID}:${APP_GID}:/" /etc/passwd \
+    && sed -i "s/^developer:x:1000:/developer:x:${APP_GID}:/" /etc/group \
+    && find / -xdev \( -user 1000 -o -group 1000 \) -exec chown -h developer:developer {} + ; \
+    fi
+# Anexos de até 25 MB; post_max_size tem folga para o restante da requisição.
+RUN printf 'upload_max_filesize=25M\npost_max_size=30M\n' > /etc/php84/conf.d/95-upload.ini
+USER developer
+COPY --chown=developer:developer --from=vendor /app /var/www/html
+COPY --chown=developer:developer --from=assets /app/public/build /var/www/html/public/build
+RUN php artisan package:discover --ansi \
+    && php artisan storage:link --force
 
-# Copiar os arquivos de configuração
-COPY ./supervisor/supervisord.conf /etc/supervisord.conf
-COPY ./supervisor/conf.d/*.conf /etc/supervisor/conf.d/
-COPY ./php/php-fpm.conf /etc/php83/php-fpm.conf
-COPY ./php/php.ini /etc/php83/php.ini
-
-
-
-# Iniciar o Supervisor
-CMD ["supervisord", "-c", "/etc/supervisord.conf"]
-
-# Rodar o container com o usuário criado
-USER ${USER}
-
-# Definindo o diretório de trabalho
-WORKDIR /var/www/html
+# Nginx de produção: arquivos estáticos de public/ dentro da imagem.
+FROM nginx:1.31.8-alpine-slim AS nginx
+COPY .docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=prod /var/www/html/public /var/www/html/public

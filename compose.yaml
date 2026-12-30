@@ -1,0 +1,31 @@
+# Configuração comum a dev e prod.
+# O worker usa a imagem do serviço "notificacao_php".
+services:
+  notificacao_php:
+    container_name: notificacao_php
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    depends_on:
+      - notificacao_redis
+
+  notificacao_queue_default:
+    command: php artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+    restart: unless-stopped # worker encerra a cada --max-time
+    stop_grace_period: 60s
+    depends_on:
+      - notificacao_php
+      - notificacao_redis
+
+  notificacao_http:
+    container_name: notificacao_http
+    ports:
+      - "${APP_PORT:-80}:80"
+    depends_on:
+      - notificacao_php
+
+  notificacao_redis:
+    container_name: notificacao_redis

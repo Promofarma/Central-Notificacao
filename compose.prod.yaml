@@ -1,0 +1,38 @@
+# Produção: TAG=<tag> docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Código dentro da imagem; só .env e storage vêm do servidor.
+x-prod-app: &prod-app
+  image: ghcr.io/promofarma-web/notificacao:${TAG:?defina TAG}
+  restart: unless-stopped
+  volumes:
+    - ./.env:/var/www/html/.env:ro
+    - ./storage:/var/www/html/storage
+
+services:
+  notificacao_php:
+    <<: *prod-app
+    build:
+      target: prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:?defina VITE_API_URL no .env}
+
+  notificacao_queue_default:
+    <<: *prod-app
+
+  notificacao_http:
+    image: ghcr.io/promofarma-web/notificacao-nginx:${TAG:?defina TAG}
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+      target: nginx
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+        VITE_API_URL: ${VITE_API_URL:?defina VITE_API_URL no .env}
+    restart: unless-stopped
+    volumes:
+      - ./storage:/var/www/html/storage:ro
+
+  notificacao_redis:
+    image: redis:8.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}"]
