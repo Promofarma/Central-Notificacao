@@ -14,6 +14,9 @@ final class NotificationObserver
     {
         $notification->uuid = Str::orderedUuid()->toString();
         $notification->scheduled_time = ($notification->scheduled_date ? config('notification-schedule.default_time') : null);
+        $notification->expires_at = $notification->type?->isBanner()
+            ? now()->max($notification->scheduled_datetime)->copy()->addDay()
+            : null;
     }
 
     public function updated(Notification $notification): void
