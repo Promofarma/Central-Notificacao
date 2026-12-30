@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "compose",
+        "exec",
+        "-T",
+        "notificacao_php",
+        "php",
+        "artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}
